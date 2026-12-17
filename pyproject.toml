@@ -3,7 +3,7 @@ name = "steam-manifest-decrypt"
 version = "4.5.0-beta.3"
 description = "Decrypt steam manifest files"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13.11"
 dependencies = [
     "colorama>=0.4.6",
     "configupdater>=3.2",
@@ -18,9 +18,9 @@ dependencies = [
     "pycryptodome>=3.23.0",
     "pyinstaller>=6.16.0",
     "pynacl>=1.6.0",
+    "pysteam-client[client]>=1.8.2",
     "pyyaml>=6.0.3",
     "rich>=14.2.0",
-    "steam[client]",
     "tqdm>=4.67.1",
     "vdf>=3.4",
 ]
@@ -30,7 +30,6 @@ profile = "black"
 
 [tool.uv.sources]
 inquirerpy = { git = "https://github.com/kazhala/InquirerPy" }
-steam = { git = "https://github.com/detiam/steam_websocket", rev = "b8239912e6a190f490aede529c08b5049096bdc8" }
 
 [tool.ruff.lint]
 ignore = ["TRY002", "BLE001"]
