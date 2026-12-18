@@ -19,6 +19,7 @@ dependencies = [
     "pyinstaller>=6.16.0",
     "pynacl>=1.6.0",
     "pysteam-client[client]>=1.8.2",
+    "pythonnet>=3.2.1",
     "pyyaml>=6.0.3",
     "rich>=14.2.0",
     "tqdm>=4.67.1",
