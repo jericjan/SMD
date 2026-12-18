@@ -121,7 +121,7 @@ NamedIDs = NewType("NamedIDs", dict[str, str])
 "A dict of App IDs mapped to game names"
 
 ProductInfo = NewType("ProductInfo", dict[str, dict[Any, Any]])
-"The dict returned by get_product_info"
+"The dict returned by get_product_info. Looks like {\"apps\": ..., \"packages\": ...}"
 
 DepotManifestMap = NewType("DepotManifestMap", dict[str, str])
 "Depot IDs mapped to Manifest IDs"
