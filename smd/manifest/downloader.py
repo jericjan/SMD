@@ -3,14 +3,12 @@ import logging
 import shutil
 from io import BytesIO
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from urllib.parse import urljoin
 
-import gevent
 from colorama import Fore, Style
-from steam.client.cdn import CDNClient, ContentServer  # type: ignore
 
-from smd.http_utils import get_request_raw
+from smd.http_utils import get_request, get_request_raw
 from smd.manifest.crypto import decrypt_and_save_manifest
 from smd.manifest.id_resolver import (
     IManifestStrategy,
@@ -121,15 +119,6 @@ class ManifestDownloader:
 
         return DepotManifestMap(manifest_ids)
 
-    def get_cdn_client(self):
-        while True:
-            try:
-                cdn = CDNClient(self.provider.client)
-                break
-            except gevent.Timeout:
-                print("CDN Client timed out. Trying again.")
-        return cdn
-
     def download_morrenus_manifest(self, depot_id: str, manifest_id: str):
         morrenus_key = resolve_morrenus_key()
         url = (
@@ -138,12 +127,20 @@ class ManifestDownloader:
         )
         return get_request_raw(url)
 
+    def get_content_server(self):
+        url = 'https://api.steampowered.com/IContentServerDirectoryService/GetServersForSteamPipe/v1/?cell_id=0'
+        while (resp := asyncio.run(get_request(url, 'json'))) is None:
+            print("Content server fetching failed. Trying again.")
+        first_res = resp.get("response", {}).get("servers", [None])[0]
+        if first_res is None:
+            raise Exception("Content server returned but couldn't be parsed properly")
+        protocol = "https" if first_res['https_support'] == 'mandatory' else "http"
+        return f"{protocol}://{first_res['host']}"
+
     def download_single_manifest(
-        self, depot_id: str, manifest_id: str, cdn_client: CDNClient | None = None
+        self, depot_id: str, manifest_id: str
     ) -> tuple[bytes | None, bool]:
         """Returns (encrypted manifest file as bytes, is_zipped (direct from Steam) )"""
-        if cdn_client is None:
-            cdn_client = self.get_cdn_client()
         req_code = self.resolve_gmrc(manifest_id)
         if req_code is None:
             print("Failed to get request code. Trying Morrenus... ", end="", flush=True)
@@ -153,8 +150,7 @@ class ManifestDownloader:
                 return manifest, False
             print("Failed!")
             return manifest, False
-        cdn_server = cast(ContentServer, cdn_client.get_content_server())
-        cdn_server_name = f"http{'s' if cdn_server.https else ''}://{cdn_server.host}"
+        cdn_server_name = self.get_content_server()
         manifest_url = urljoin(
             cdn_server_name, f"depot/{depot_id}/manifest/{manifest_id}/5/{req_code}"
         )
@@ -211,7 +207,6 @@ class ManifestDownloader:
         self, lua: LuaParsedInfo, decrypt: bool = False, auto_manifest: bool = False
     ):
         """Gets latest manifest IDs and downloads respective manifests to depotcache folder"""
-        cdn = self.get_cdn_client()
         manifest_ids = self.get_manifest_ids(lua, auto_manifest)
 
         manifest_paths: list[Path] = []
@@ -245,7 +240,7 @@ class ManifestDownloader:
                 manifest_paths.append(final_manifest_loc)
                 continue
             manifest, is_zipped = self.download_single_manifest(
-                depot_id, manifest_id, cdn
+                depot_id, manifest_id
             )
 
             if manifest:
