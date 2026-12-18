@@ -8,8 +8,7 @@ import clr
 
 from smd.utils import root_folder
 
-dl = root_folder() / r"third_party\steamkit2\SteamKit2.dll"
-assert dl.exists(), f"Missing DLL: {dl}"
+dl = root_folder() / "third_party/steamkit2/SteamKit2.dll"
 clr.AddReference(str(dl))
 
 import System
