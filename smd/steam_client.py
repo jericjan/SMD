@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 import gevent
-from steam.client import SteamClient  # type: ignore
 
+from smd.steamkit import SteamClient
 from smd.structs import DLCTypes, ProductInfo  # type: ignore
 from smd.utils import enter_path
 
@@ -18,16 +18,11 @@ def get_product_info(provider: "SteamInfoProvider", app_ids: list[int]) -> Produ
     return ProductInfo({"apps": provider.get_app_info(app_ids), "packages": {}})
 
 
-def _get_product_info(client: SteamClient, app_ids: list[int]) -> ProductInfo:
+def _get_product_info(client: SteamClient, app_ids: list[int]) -> dict[int, Any]:
     if len(app_ids) == 0:
         raise ValueError("app_ids cannot be empty.")
-    if not client.logged_on:
-        print("Logging in anonymously...", end="", flush=True)
-        client.anonymous_login()
-        print(" Done!")
     while True:
         try:
-            print("Getting app info...")
             logger.debug(f"Getting info for {', '.join([str(x) for x in app_ids])}")
             start = time.time()
             info = client.get_product_info(  # pyright: ignore[reportUnknownMemberType]
@@ -45,7 +40,7 @@ def _get_product_info(client: SteamClient, app_ids: list[int]) -> ProductInfo:
             continue
         break
     logger.debug(f"get_product_info retured: {json.dumps(info)}")
-    return ProductInfo(info)
+    return info
 
 
 @dataclass
@@ -73,8 +68,7 @@ class SteamInfoProvider:
     def get_app_info(self, app_ids: list[int]) -> dict[int, Any]:
         missing = [app_id for app_id in app_ids if app_id not in self._cache]
         if missing:
-            info = _get_product_info(self.client, missing)
-            apps: dict[int, Any] = info.get("apps", {})
+            apps = _get_product_info(self.client, missing)
             valid_ids = set(apps.keys())
             invalid_ids = set(missing) - valid_ids
             self._cache.update({**apps, **{x: False for x in invalid_ids}})
