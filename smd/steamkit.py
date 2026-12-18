@@ -13,9 +13,14 @@ assert dl.exists(), f"Missing DLL: {dl}"
 clr.AddReference(str(dl))
 
 import System
-from SteamKit2 import CallbackManager, EResult, SteamApps
+from SteamKit2 import (
+    CallbackManager,
+    EResult,
+    SteamApps,
+)
 from SteamKit2 import SteamClient as _DotNetSteamClient
-from SteamKit2 import SteamUser
+from SteamKit2 import SteamUnifiedMessages, SteamUser
+from SteamKit2.Internal import CPublishedFile_GetDetails_Request, PublishedFile
 from System.Collections.Generic import List as NetList
 
 
@@ -51,6 +56,9 @@ class SteamClient:
 
         self._pending_pics = threading.Event()
         self._pics_result: dict = {}
+
+        self._unified = self._client.GetHandler[SteamUnifiedMessages]()
+        self._published_file = self._unified.CreateService[PublishedFile]()
 
         self._manager.Subscribe[_DotNetSteamClient.ConnectedCallback](
             System.Action[_DotNetSteamClient.ConnectedCallback](self._on_connected)
@@ -144,6 +152,59 @@ class SteamClient:
 
         return self._pics_result
 
+    def get_workshop_item_info(
+        self,
+        workshop_ids: list[int],
+        short_description: bool = True,
+        language: int = 0,
+        timeout: float = 7.0,
+    ) -> list[dict]:
+        if not self._logged_on.is_set() or not self._client.IsConnected:
+            self.anonymous_login()
+
+        req = CPublishedFile_GetDetails_Request()
+        for wid in workshop_ids:
+            req.publishedfileids.Add(System.UInt64(wid))
+
+        req.includetags = False
+        req.includeadditionalpreviews = False
+        req.includechildren = False
+        req.includekvtags = False
+        req.includevotes = False
+        req.short_description = short_description
+        req.includeforsaledata = False
+        req.includemetadata = False
+        req.language = language
+
+        # Send UM and convert to .NET Task for sync handling
+        job = self._published_file.GetDetails(req)
+        task = job.ToTask()
+
+        import time
+
+        deadline = time.monotonic() + timeout
+        while not task.IsCompleted:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Timed out waiting for PublishedFile.GetDetails")
+            self._manager.RunWaitCallbacks(System.TimeSpan.FromMilliseconds(100))
+
+        if task.IsFaulted:
+            raise RuntimeError(f"UM request failed: {task.Exception}")
+
+        response = task.Result
+        if response.Result != EResult.OK:
+            raise RuntimeError(f"PublishedFile.GetDetails failed: {response.Result}")
+
+        results = []
+        for item in response.Body.publishedfiledetails:
+            results.append(
+                {
+                    "hcontent_file": item.hcontent_file,
+                    "file_url": item.file_url,
+                }
+            )
+        return results
+
     def disconnect(self) -> None:
         if self._connected.is_set():
             self._client.Disconnect()
@@ -153,6 +214,7 @@ class SteamClient:
 
     def __exit__(self, exc_type, exc, tb):
         self.disconnect()
+
 
 if __name__ == "__main__":
     with SteamClient() as client:

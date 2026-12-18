@@ -1,14 +1,8 @@
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any
 
-import gevent
-from steam.client import SteamClient  # type: ignore
-from steam.core.msg import MsgProto  # type: ignore
-from steam.protobufs.steammessages_publishedfile_pb2 import (
-    CPublishedFile_GetDetails_Response,
-)
+from smd.steamkit import SteamClient  # type: ignore
 
 logger = logging.getLogger(__name__)
 
@@ -23,12 +17,14 @@ class WorkshopItemContext:
 @dataclass
 class HContentFile:
     """Modern workshop items with manifest"""
+
     ugc_id: int
 
 
 @dataclass
 class DirectDownloadUrl:
     """Legacy workshop items with direct download URL"""
+
     url: str
 
 
@@ -47,69 +43,20 @@ class IUgcIdStrategy(ABC):
 
 
 class StandardUgcIdStrategy(IUgcIdStrategy):
-
     @property
     def name(self):
         return "Standard"
 
-    def _send_request(self, client: SteamClient, workshop_id: int):
-        resp: Any = (  # pyright: ignore[reportUnknownVariableType]
-            client.send_um_and_wait(  # pyright: ignore[reportUnknownMemberType]
-                "PublishedFile.GetDetails#1",
-                {
-                    "publishedfileids": [workshop_id],
-                    "includetags": False,
-                    "includeadditionalpreviews": False,
-                    "includechildren": False,
-                    "includekvtags": False,
-                    "includevotes": False,
-                    "short_description": True,
-                    "includeforsaledata": False,
-                    "includemetadata": False,
-                    "language": 0,
-                },
-                timeout=7,
-            )
-        )
-        if (
-            not isinstance(resp, MsgProto)
-            or resp.body is None  # pyright: ignore[reportUnknownMemberType]
-        ):
-            return None
-        if not isinstance(
-            resp.body,  # pyright: ignore[reportUnknownMemberType]
-            CPublishedFile_GetDetails_Response,
-        ):
-            return None
-        details = resp.body.publishedfiledetails
-        return details[0]
-
-    def _get_workshop_items_details(self, ctx: WorkshopItemContext):
-        if not ctx.client.logged_on:
-            print("Logging in anonymously...", end="", flush=True)
-            ctx.client.anonymous_login()
-            print(" Done!")
-        while True:
-            try:
-                resp = self._send_request(ctx.client, ctx.workshop_id)
-                return resp
-            except gevent.Timeout:
-                print("Request timed out. Trying again")
-                try:
-                    ctx.client.anonymous_login()  # might fix the endless timeout loop
-                except RuntimeError:  # Alr logged in error
-                    pass
-                continue
-            break
-
     def get_content(self, ctx: WorkshopItemContext) -> WorkshopContent | None:
-        details = self._get_workshop_items_details(ctx)
+        details = ctx.client.get_workshop_item_info([ctx.workshop_id])[0]
         if details:
-            if details.file_url:
+            if file_url := details.get("file_url"):
                 # details.file_url is used for older workshop items
                 # (it's also not a manifest but a direct DL)
-                return DirectDownloadUrl(details.file_url)
-            return HContentFile(details.hcontent_file)
+                return DirectDownloadUrl(file_url)
+            if not (hcontent := details.get("hcontent_file")):
+                raise Exception("Couldn't find hcontent_file for workshop item")
+            return HContentFile(hcontent)
 
 
 class UgcIDResolver:
