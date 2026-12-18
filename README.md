@@ -96,6 +96,7 @@ This project includes the following third-party components:
 - [miniaudio](https://github.com/mackron/miniaudio) (MIT)
 - [fzf](https://github.com/junegunn/fzf) (MIT)
 - [aria2](https://github.com/aria2/aria2) (GPL-3.0)
+- [SteamKit2](https://github.com/SteamRE/SteamKit) (LGPL-2.1)
 
 Full license texts are available in the `third_party_licenses` directory or as comments in the respective module file.
 
