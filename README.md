@@ -18,16 +18,29 @@ It's best if you have `uv` installed. Download from Releases if you don't want t
 1. Clone the repo
 2. Run `uv sync` to install dependencies  
 3. Download [gbe_fork_tools](https://github.com/Detanup01/gbe_fork_tools/releases) (compiled) and paste the `generate_emu_config` folder inside `\third_party\gbe_fork_tools`. It should look something like this now:  
-```
-├───gbe_fork
-├───gbe_fork_tools
-│   └───generate_emu_config
-│       └───_internal
-│       └───generate_emu_config.exe
-└───steamless
-```
+    ```
+    ├───gbe_fork
+    ├───gbe_fork_tools
+    │   └───generate_emu_config
+    │       └───_internal
+    │       └───generate_emu_config.exe
+    └───steamless
+    ```
 4. Download my version of [aria2](https://github.com/jericjan/aria2) (has increased limits) and place it in `third_party\aria2c\aria2c.exe`. For linux, you just need [axel](https://github.com/axel-download-accelerator/axel) installed on your system.
-5. Either run `uv run main.py` to directly run it or `uv run pyinstaller main.spec` to build it. You can also build it with `build.bat` for convenience.
+
+
+5. Make sure you have [.NET SDK 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) (Check using `dotnet --list-sdks`)
+
+6. Create a temporary folder anywhere (`sk_tmp` for this example), and run these inside it:  
+    ```
+    dotnet new console -f net10.0
+    dotnet add package SteamKit2
+    dotnet publish -c Release -o out
+    ```
+
+7. There will be an `out` folder inside `sk_tmp`. Inside it, delete all files that start with `sk_tmp` and copy remaining files to `third_party\steamkit2`. To clarify, the `SteamKit2.dll` file should be inside `third_party\steamkit2`.
+
+8. Either run `uv run main.py` to directly run it or `uv run pyinstaller main.spec` to build it. You can also build it with `build.bat` for convenience.
 
 Optional (Requires GCC Compiler):
 1. CD into the `c` folder and build the MIDI Player with:  
@@ -37,6 +50,8 @@ Optional (Requires GCC Compiler):
 
 # Pre-requisites
 This program requires that **GreenLuma** is installed, preferably in normal mode. Other modes work too but you'll have to specify the AppList folder location manually.
+
+It also requires [.NET Runtime 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). On Arch, you can install the `dotnet-runtime-8.0` package.
 
 On linux, you need a Native Steam installation (no Flatpak or Snap). You're also going to need these in your PATH variable (AKA just install them):
 - tar
