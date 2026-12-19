@@ -56,10 +56,17 @@ for c_file in c_files:
     if list(Path.cwd().glob(c_file)):
         datas.append((c_file, "c"))
 
+binaries = []
+
+if sys.platform == "win32":
+    py_libffi = Path(sys.base_prefix) / "DLLs" / "libffi-8.dll"
+    if py_libffi.exists():
+        binaries.append((str(py_libffi), "."))
+
 a = Analysis(
     ["main.py"],
     pathex=[],
-    binaries=[],
+    binaries=binaries,
     datas=datas,
     hiddenimports=[],
     hookspath=[],
