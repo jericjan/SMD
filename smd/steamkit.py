@@ -1,12 +1,22 @@
+import sys
 import threading
 from typing import Any
 
 import pythonnet
 
+from tests.test_prereqs import test_dotnet
+
 pythonnet.load("coreclr")
 import clr
 
 from smd.utils import root_folder
+
+try:
+    test_dotnet()
+except AssertionError as e:
+    print(e)
+    input("Enter to exit...")
+    sys.exit()
 
 dl = root_folder() / "third_party/steamkit2/SteamKit2.dll"
 clr.AddReference(str(dl))
