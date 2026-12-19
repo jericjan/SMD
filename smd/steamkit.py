@@ -26,9 +26,10 @@ from SteamKit2 import (
     CallbackManager,
     EResult,
     SteamApps,
+    SteamUnifiedMessages,
+    SteamUser,
 )
 from SteamKit2 import SteamClient as _DotNetSteamClient
-from SteamKit2 import SteamUnifiedMessages, SteamUser
 from SteamKit2.Internal import CPublishedFile_GetDetails_Request, PublishedFile
 from System.Collections.Generic import List as NetList
 

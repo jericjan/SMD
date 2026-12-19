@@ -4,8 +4,6 @@ import time
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-import gevent
-
 from smd.steamkit import SteamClient
 from smd.structs import DLCTypes, ProductInfo  # type: ignore
 from smd.utils import enter_path

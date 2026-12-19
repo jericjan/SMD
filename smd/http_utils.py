@@ -112,7 +112,7 @@ def download_to_tempfile(
     headers: dict[str, str] | None = None,
     params: dict[str, str] | None = None,
     chunk_size: int = (1024**2) // 2,
-) -> Generator["_TemporaryFileWrapper[bytes] | None", None, None]:
+) -> Generator["_TemporaryFileWrapper[bytes] | None"]:
     """Downloads and yields a tempfile, Defaults to 0.5MiB for chunk size"""
     temp_f = TemporaryFile()  # noqa: SIM115
     success = True
