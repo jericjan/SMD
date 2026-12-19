@@ -11,15 +11,11 @@ def read_lua_from_zip(path: Path | BytesIO) -> str | None: ...
 
 
 @overload
-def read_lua_from_zip(
-    path: Path | BytesIO, decode: Literal[True]
-) -> str | None: ...
+def read_lua_from_zip(path: Path | BytesIO, decode: Literal[True]) -> str | None: ...
 
 
 @overload
-def read_lua_from_zip(
-    path: Path | BytesIO, decode: Literal[False]
-) -> bytes | None: ...
+def read_lua_from_zip(path: Path | BytesIO, decode: Literal[False]) -> bytes | None: ...
 
 
 def read_lua_from_zip(path: Path | BytesIO, decode: bool = True):
@@ -70,16 +66,18 @@ def read_nth_file_from_zip_bytes(nth: int, bytes: bytes):
 def zip_folder(folder_path: Path, output_path: Path):
     """ZIPs to a BytesIO then to the actual file to prevent infinite recursion"""
     tmp = BytesIO()
-    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zipf:
-        for file in folder_path.rglob('*'):
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zipf:
+        for file in folder_path.rglob("*"):
             if file.is_file():
                 zipf.write(file, arcname=file.relative_to(folder_path))
     tmp.seek(0)
     with output_path.open("wb") as f:
         f.write(tmp.read())
 
+
 class BytesIOZip:
     """Used for creating a ZIP file that exists in a BytesIO object"""
+
     def __init__(self):
         self.file = BytesIO()
         self.to_be_added: list[tuple[str | Path | bytes, str]] = []
@@ -102,7 +100,7 @@ class BytesIOZip:
 
     def write(self):
         "Writes all the prepared files to the ZIP"
-        with zipfile.ZipFile(self.file, 'w', zipfile.ZIP_DEFLATED) as zipf:
+        with zipfile.ZipFile(self.file, "w", zipfile.ZIP_DEFLATED) as zipf:
             for file, arcname in self.to_be_added:
                 if isinstance(file, Path):
                     if file.is_file():

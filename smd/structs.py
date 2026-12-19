@@ -19,7 +19,6 @@ class LuaChoiceReturnCode(Enum):
     "Doesn't actually get read, but basically retry if chosen lua method fails"
 
 
-
 class AppListChoice(Enum):
     ADD = "Add IDs"
     DELETE = "View/Delete IDs"
@@ -34,9 +33,6 @@ class MainReturnCode(Enum):
     LOOP = auto()
     LOOP_NO_PROMPT = auto()
     EXIT = auto()
-
-
-
 
 
 class LoggedInUser(NamedTuple):
@@ -121,7 +117,7 @@ NamedIDs = NewType("NamedIDs", dict[str, str])
 "A dict of App IDs mapped to game names"
 
 ProductInfo = NewType("ProductInfo", dict[str, dict[Any, Any]])
-"The dict returned by get_product_info. Looks like {\"apps\": ..., \"packages\": ...}"
+'The dict returned by get_product_info. Looks like {"apps": ..., "packages": ...}'
 
 DepotManifestMap = NewType("DepotManifestMap", dict[str, str])
 "Depot IDs mapped to Manifest IDs"

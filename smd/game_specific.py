@@ -59,7 +59,6 @@ AppName = str
 
 
 class GameHandler:
-
     def __init__(
         self,
         steam_root: Path,
@@ -82,7 +81,11 @@ class GameHandler:
         Returns:
             ACFInfo | None: (app_id, path to install dir)
         """
-        if self.steamapps_path is None and self.custom_game_path is None and self.force_app_id is None:
+        if (
+            self.steamapps_path is None
+            and self.custom_game_path is None
+            and self.force_app_id is None
+        ):
             raise ValueError(
                 "At least one of (steamapps_path, custom_game_path and self.force_app_id) should be not None"
             )
@@ -108,7 +111,10 @@ class GameHandler:
             app_id = prompt_text("What is your App ID?")
             return ACFInfo(app_id, self.custom_game_path)
         elif self.force_app_id:
-            return ACFInfo(self.force_app_id, Path.cwd())  # TODO: unused 2nd parameter, see `GameSpecificMenuItem.require_only_app_id`
+            return ACFInfo(
+                self.force_app_id, Path.cwd()
+            )  # TODO: unused 2nd parameter, see `GameSpecificMenuItem.require_only_app_id`
+
     def find_steam_dll(self, game_path: Path) -> Path | None:
         files = list(game_path.rglob("steam_api*.dll"))
         if len(files) > 1:

@@ -66,10 +66,8 @@ class MidiPlayer:
             # Update Python state
             new_state = not self.channel_is_active.get(channel_to_toggle, False)
             self.channel_is_active[channel_to_toggle] = new_state
-            action = 'Unmuting' if new_state else 'Muting'
-            logger.debug(
-                f"--> {action} channel {channel_to_toggle}..."
-            )
+            action = "Unmuting" if new_state else "Muting"
+            logger.debug(f"--> {action} channel {channel_to_toggle}...")
             # Send command to C library
             self.player_lib.ToggleChannel(channel_to_toggle, 1 if new_state else 0)
 

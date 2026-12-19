@@ -125,7 +125,6 @@ def download_to_tempfile(
             follow_redirects=True,
             timeout=None,
         ) as response:
-
             try:
                 total = int(response.headers.get("Content-Length", "0"))
             except Exception as e:

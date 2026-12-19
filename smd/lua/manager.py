@@ -104,7 +104,7 @@ class LuaManager:
                         f"Filename {filename} contains numbers only. Assuming that as App ID."
                     )
                     return filename
-                if (any_addappid := general_regex.search(lua.contents)):
+                if any_addappid := general_regex.search(lua.contents):
                     app_id = any_addappid.group(1)
                     if app_id.endswith("0"):
                         print(f"App ID is {app_id}")
@@ -113,7 +113,7 @@ class LuaManager:
                 return prompt_text(
                     "Couldn't find the App ID automatically. Enter it here (ends with 0):",
                     validator=lambda x: x.isdecimal(),
-                    default=lua.path.stem
+                    default=lua.path.stem,
                 )
 
             app_id = get_main_id(lua)

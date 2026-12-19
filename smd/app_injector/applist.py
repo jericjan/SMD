@@ -38,7 +38,7 @@ class AppListManager(AppInjectionManager):
 
         if not self.applist_folder.exists():
             self.applist_folder = prompt_dir(
-                "Could not find AppList folder. " "Please specify the full path here:"
+                "Could not find AppList folder. Please specify the full path here:"
             )
             set_setting(Settings.APPLIST_FOLDER, str(self.applist_folder.absolute()))
         elif saved_applist is None:
@@ -102,9 +102,7 @@ class AppListManager(AppInjectionManager):
             ids.sort(key=lambda x: int(x.path.stem) if x.path.stem.isnumeric() else -1)
         return ids
 
-    def add_ids(
-        self, data: int | list[int] | LuaParsedInfo, skip_check: bool = False
-    ):
+    def add_ids(self, data: int | list[int] | LuaParsedInfo, skip_check: bool = False):
         """Adds IDs to the AppList folder"""
         if isinstance(data, int):
             app_ids = [data]
@@ -123,9 +121,7 @@ class AppListManager(AppInjectionManager):
                 f.write(str(app_id))
             self.last_idx = new_idx
             id_count = new_idx + 1
-            print(
-                f"{app_id} added to AppList. " f"There are now {id_count} IDs stored."
-            )
+            print(f"{app_id} added to AppList. There are now {id_count} IDs stored.")
             if id_count > self.max_id_limit:
                 print(
                     Fore.RED + f"WARNING: You've hit the {self.max_id_limit} ID limit "
@@ -237,66 +233,63 @@ class AppListManager(AppInjectionManager):
             config = ConfigVDFWriter(self.steam_path)
             manifest = ManifestDownloader(self.provider, self.steam_path)
             if dlc_info and (apps := dlc_info.get("apps")):
-                    unowned_non_depot_dlcs: list[int] = []
-                    local_ids = [x.app_id for x in self.get_local_ids()]
-                    parsed_dlcs: list[ParsedDLC] = [
-                        ParsedDLC(int(depot_id), data, base_info_trimmed, local_ids)
-                        for depot_id, data in apps.items()
-                    ]
-                    depot_dlcs = [x.id for x in parsed_dlcs if x.type == DLCTypes.DEPOT]
-                    key_map = config.ids_in_config(depot_dlcs)
-                    manifest_map = (
-                        manifest.get_dlc_manifest_status(depot_dlcs)
-                        if depot_dlcs
-                        else {}
+                unowned_non_depot_dlcs: list[int] = []
+                local_ids = [x.app_id for x in self.get_local_ids()]
+                parsed_dlcs: list[ParsedDLC] = [
+                    ParsedDLC(int(depot_id), data, base_info_trimmed, local_ids)
+                    for depot_id, data in apps.items()
+                ]
+                depot_dlcs = [x.id for x in parsed_dlcs if x.type == DLCTypes.DEPOT]
+                key_map = config.ids_in_config(depot_dlcs)
+                manifest_map = (
+                    manifest.get_dlc_manifest_status(depot_dlcs) if depot_dlcs else {}
+                )
+                non_depot_dlc_count = 0
+                console = Console()
+                table = Table(
+                    "ID",
+                    "Name",
+                    "Type",
+                    Column(header="In AppList?", justify="center"),
+                    Column(header="Has Key?", justify="center"),
+                    Column(header="Has Manifest?", justify="center"),
+                )
+                bool_map: dict[bool | None, str] = {
+                    True: "[green]O[/green]",
+                    False: "[red]X[/red]",
+                    None: "N/A",
+                }
+                for dlc in parsed_dlcs:
+                    if dlc.type == DLCTypes.NOT_DEPOT:
+                        non_depot_dlc_count += 1
+                        if not dlc.in_applist:
+                            unowned_non_depot_dlcs.append(dlc.id)
+                    table.add_row(
+                        str(dlc.id),
+                        dlc.name,
+                        dlc.type.value,
+                        bool_map[dlc.in_applist],
+                        bool_map[key_map.get(dlc.id)],
+                        bool_map[manifest_map.get(dlc.id)],
                     )
-                    non_depot_dlc_count = 0
-                    console = Console()
-                    table = Table(
-                        "ID",
-                        "Name",
-                        "Type",
-                        Column(header="In AppList?", justify="center"),
-                        Column(header="Has Key?", justify="center"),
-                        Column(header="Has Manifest?", justify="center"),
-                    )
-                    bool_map: dict[bool | None, str] = {
-                        True: "[green]O[/green]",
-                        False: "[red]X[/red]",
-                        None: "N/A",
-                    }
-                    for dlc in parsed_dlcs:
-                        if dlc.type == DLCTypes.NOT_DEPOT:
-                            non_depot_dlc_count += 1
-                            if not dlc.in_applist:
-                                unowned_non_depot_dlcs.append(dlc.id)
-                        table.add_row(
-                            str(dlc.id),
-                            dlc.name,
-                            dlc.type.value,
-                            bool_map[dlc.in_applist],
-                            bool_map[key_map.get(dlc.id)],
-                            bool_map[manifest_map.get(dlc.id)],
-                        )
-                    console.print(table)
+                console.print(table)
+                print(
+                    Fore.YELLOW + "NOTE: Pre-installed DLCs don't need "
+                    "decryption key & manifest\n"
+                    "Keys and manifests are only required "
+                    "when you don't have the DLC downlaoded yet." + Style.RESET_ALL
+                )
+                if len(unowned_non_depot_dlcs) > 0:
                     print(
-                        Fore.YELLOW + "NOTE: Pre-installed DLCs don't need "
-                        "decryption key & manifest\n"
-                        "Keys and manifests are only required "
-                        "when you don't have the DLC downlaoded yet." + Style.RESET_ALL
+                        "This game has pre-installed DLCs that aren't in the AppList."
                     )
-                    if len(unowned_non_depot_dlcs) > 0:
-                        print(
-                            "This game has pre-installed DLCs that aren't "
-                            "in the AppList."
-                        )
-                        if prompt_confirm("Do you want to add these to the AppList?"):
-                            self.add_ids(unowned_non_depot_dlcs, skip_check=False)
-                    elif len(unowned_non_depot_dlcs) == 0 and non_depot_dlc_count > 0:
-                        print("All pre-installed DLCs are already enabled.")
-                    elif non_depot_dlc_count == 0:
-                        print(
-                            "This game has no pre-installed DLCs :(\n"
-                            "You'll have to find a lua that has "
-                            "decryption keys for them."
-                        )
+                    if prompt_confirm("Do you want to add these to the AppList?"):
+                        self.add_ids(unowned_non_depot_dlcs, skip_check=False)
+                elif len(unowned_non_depot_dlcs) == 0 and non_depot_dlc_count > 0:
+                    print("All pre-installed DLCs are already enabled.")
+                elif non_depot_dlc_count == 0:
+                    print(
+                        "This game has no pre-installed DLCs :(\n"
+                        "You'll have to find a lua that has "
+                        "decryption keys for them."
+                    )

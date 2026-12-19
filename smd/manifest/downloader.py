@@ -128,13 +128,13 @@ class ManifestDownloader:
         return get_request_raw(url)
 
     def get_content_server(self):
-        url = 'https://api.steampowered.com/IContentServerDirectoryService/GetServersForSteamPipe/v1/?cell_id=0'
-        while (resp := asyncio.run(get_request(url, 'json'))) is None:
+        url = "https://api.steampowered.com/IContentServerDirectoryService/GetServersForSteamPipe/v1/?cell_id=0"
+        while (resp := asyncio.run(get_request(url, "json"))) is None:
             print("Content server fetching failed. Trying again.")
         first_res = resp.get("response", {}).get("servers", [None])[0]
         if first_res is None:
             raise Exception("Content server returned but couldn't be parsed properly")
-        protocol = "https" if first_res['https_support'] == 'mandatory' else "http"
+        protocol = "https" if first_res["https_support"] == "mandatory" else "http"
         return f"{protocol}://{first_res['host']}"
 
     def download_single_manifest(
@@ -239,9 +239,7 @@ class ManifestDownloader:
                     shutil.move(possible_saved_manifest, final_manifest_loc)
                 manifest_paths.append(final_manifest_loc)
                 continue
-            manifest, is_zipped = self.download_single_manifest(
-                depot_id, manifest_id
-            )
+            manifest, is_zipped = self.download_single_manifest(depot_id, manifest_id)
 
             if manifest:
                 if decrypt:

@@ -149,21 +149,21 @@ class Settings(Enum):
         "Send To DDM",
         False,
         bool,
-        "Whether or not qto automatically send obtained lua+manifest files to DDM"
+        "Whether or not qto automatically send obtained lua+manifest files to DDM",
     )
     DDM_PATH = SettingItem(
         "ddm_path",
         "DDM Path",
         False,
         SettingCustomTypes.FILE,
-        "The file path of your DepotDownloaderMod.exe"
+        "The file path of your DepotDownloaderMod.exe",
     )
     DDM_OUTPUT_DIR = SettingItem(
         "ddm_output_dir",
         "DDM Output Directory",
         False,
         SettingCustomTypes.FILE,
-        "The directory where DDM downloads the games"
+        "The directory where DDM downloads the games",
     )
 
     @property
@@ -188,6 +188,7 @@ class Settings(Enum):
     @property
     def description(self) -> str | list[tuple[str, str]]:
         return self.value.description
+
 
 type SettingChangeCallback = Callable[[Settings, Any, Any], None]
 """(Settings, old_val, new_val) -> None."""

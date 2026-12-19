@@ -25,8 +25,7 @@ else:
 
 async def _wait_for_enter():
     print(
-        "If it takes too long, press Enter to cancel the request "
-        "and input manually..."
+        "If it takes too long, press Enter to cancel the request and input manually..."
     )
     while True:
         if msvcrt.kbhit() and msvcrt.getch() == b"\r":

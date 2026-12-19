@@ -34,7 +34,9 @@ def get_or_default_setting[T: str | bool](setting: Settings, default: T) -> T:
     return default
 
 
-def get_or_compute_setting(setting: Settings, callable: Callable[[], str | bool | Path]):
+def get_or_compute_setting(
+    setting: Settings, callable: Callable[[], str | bool | Path]
+):
     """Returns the setting if it exists, otherwise runs callable to get it, saves it, and returns it."""
     if (val := get_setting(setting)) is not None:
         return val
@@ -42,7 +44,7 @@ def get_or_compute_setting(setting: Settings, callable: Callable[[], str | bool 
     if isinstance(val, Path):
         val = str(val.resolve())
     set_setting(setting, val)
-    return val  
+    return val
 
 
 def get_setting(key: Settings):
@@ -53,9 +55,7 @@ def get_setting(key: Settings):
 
 
 def set_setting(key: Settings, value: str | bool):
-    if not isinstance(value, str) and not isinstance(
-        value, bool
-    ):  # pyright: ignore[reportUnnecessaryIsInstance]
+    if not isinstance(value, str) and not isinstance(value, bool):  # pyright: ignore[reportUnnecessaryIsInstance]
         raise TypeError("Invalid type used for set_setting")
 
     logger.debug(f"set_setting: {key.clean_name} -> {value!s}")

@@ -232,7 +232,10 @@ class UI:
             else (
                 prompt_select(
                     "This operation requires an App ID:",
-                    [("Obtain automatically via Steam Library", 0), ("Specify App ID Manually", 2)],
+                    [
+                        ("Obtain automatically via Steam Library", 0),
+                        ("Specify App ID Manually", 2),
+                    ],
                 )
                 if choice.require_only_app_id
                 else 0
@@ -289,8 +292,7 @@ class UI:
         lua_manager.backup_lua(parsed_lua)
         print(Fore.YELLOW + "\nDownloading Manifests:" + Style.RESET_ALL)
         decrypt = prompt_confirm(
-            "Would you like to also decrypt the manifest files?"
-            " (Usually not needed)",
+            "Would you like to also decrypt the manifest files? (Usually not needed)",
             default=False,
         )
         manifests = downloader.download_manifests(parsed_lua, decrypt=decrypt)

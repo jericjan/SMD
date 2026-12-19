@@ -82,35 +82,41 @@ def view_manifest(manifest_file: bytes, show_chunk_data: bool = False):
 
     print("PAYLOAD")
     for mapping in original_payload.mappings:
-        print(f"\n---\nName: {mapping.filename}\n"
-              f"Size: {mapping.size}\n"
-              f"Flags: {mapping.flags}\n"
-              f"SHA filename: {mapping.sha_filename.hex()}\n"
-              f"SHA content: {mapping.sha_content.hex()}\n"
-              f"Chunk count: {len(mapping.chunks)}\n"
-              "---\n")
+        print(
+            f"\n---\nName: {mapping.filename}\n"
+            f"Size: {mapping.size}\n"
+            f"Flags: {mapping.flags}\n"
+            f"SHA filename: {mapping.sha_filename.hex()}\n"
+            f"SHA content: {mapping.sha_content.hex()}\n"
+            f"Chunk count: {len(mapping.chunks)}\n"
+            "---\n"
+        )
         if show_chunk_data:
             for nth, chunk in enumerate(mapping.chunks):
-                print(f"Chunk #{nth+1}")
-                print(f"SHA: {chunk.sha.hex()}\n"
+                print(f"Chunk #{nth + 1}")
+                print(
+                    f"SHA: {chunk.sha.hex()}\n"
                     f"CRC: {hex(chunk.crc)[2:]}\n"
                     f"Offset: {chunk.offset}\n"
                     f"CB Original: {chunk.cb_original}\n"
-                    f"CB Compressed: {chunk.cb_compressed}")
+                    f"CB Compressed: {chunk.cb_compressed}"
+                )
     # Update and re-serialize the metadata
     metadata = ContentManifestMetadata()
     metadata.ParseFromString(metadata_bytes)
     print("METADATA")
-    print(f"\n---\nDepot ID: {metadata.depot_id}\n"
-          f"Manifest ID: {metadata.gid_manifest}\n"
-          f"Creation Time: {metadata.creation_time}\n"
-          f"Encrypted: {metadata.filenames_encrypted}\n"
-          f"CB Disk Original: {metadata.cb_disk_original}\n"
-          f"CB Disk Compressed: {metadata.cb_disk_compressed}\n"
-          f"Unique Chunks: {metadata.unique_chunks}\n"
-          f"CRC (Encrypted): {hex(metadata.crc_encrypted)[2:]}\n"
-          f"CRC (Clear): {hex(metadata.crc_clear)[2:]}\n"
-          "---\n")
+    print(
+        f"\n---\nDepot ID: {metadata.depot_id}\n"
+        f"Manifest ID: {metadata.gid_manifest}\n"
+        f"Creation Time: {metadata.creation_time}\n"
+        f"Encrypted: {metadata.filenames_encrypted}\n"
+        f"CB Disk Original: {metadata.cb_disk_original}\n"
+        f"CB Disk Compressed: {metadata.cb_disk_compressed}\n"
+        f"Unique Chunks: {metadata.unique_chunks}\n"
+        f"CRC (Encrypted): {hex(metadata.crc_encrypted)[2:]}\n"
+        f"CRC (Clear): {hex(metadata.crc_clear)[2:]}\n"
+        "---\n"
+    )
     signature = ContentManifestSignature()
     signature.ParseFromString(signature_bytes)
     print(

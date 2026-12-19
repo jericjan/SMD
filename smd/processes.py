@@ -72,7 +72,9 @@ class SteamProcess:
             return
         print("Launching Steam...")
         subprocess.Popen(
-            injector, creationflags=subprocess.DETACHED_PROCESS, shell=False,
-            cwd=self.steam_path
+            injector,
+            creationflags=subprocess.DETACHED_PROCESS,
+            shell=False,
+            cwd=self.steam_path,
         )
         return True

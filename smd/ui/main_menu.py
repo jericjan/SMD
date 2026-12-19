@@ -51,7 +51,7 @@ class MainMenu(Enum):
         "Download workshop item manifest",
         GameHandler._dl_workshop_manifest,
         False,
-        True
+        True,
     )
     DLC_CHECK = GameSpecificMenuItem(
         "Check DLC status of a game", GameHandler._check_dlc, False

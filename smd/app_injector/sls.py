@@ -65,9 +65,7 @@ class SLSManager(AppInjectionManager):
         apps: list[int] = YAMLParser.ensure_list("AdditionalApps", data)
         return parser, data, apps
 
-    def add_ids(
-        self, data: int | list[int] | LuaParsedInfo, skip_check: bool = False
-    ):
+    def add_ids(self, data: int | list[int] | LuaParsedInfo, skip_check: bool = False):
         parser = YAMLParser(self.sls_config_path)
         yaml_data = parser.read()
         app_ids: list[int] = YAMLParser.ensure_list("AdditionalApps", yaml_data)

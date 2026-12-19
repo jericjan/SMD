@@ -47,9 +47,7 @@ class StandardManifestStrategy(IManifestStrategy):
     def name(self):
         return "Direct"
 
-    def get_manifest_id(
-        self, ctx: ManifestContext, depot_id: str | int
-    ) -> str | None:
+    def get_manifest_id(self, ctx: ManifestContext, depot_id: str | int) -> str | None:
         return enter_path(
             ctx.app_data, "depots", str(depot_id), "manifests", "public"
         ).get("gid")
@@ -62,9 +60,7 @@ class SharedDepotManifestStrategy(IManifestStrategy):
     def name(self):
         return "Shared Install"
 
-    def get_manifest_id(
-        self, ctx: ManifestContext, depot_id: str | int
-    ) -> str | None:
+    def get_manifest_id(self, ctx: ManifestContext, depot_id: str | int) -> str | None:
         target_app_id = enter_path(ctx.app_data, "depots", str(depot_id)).get(
             "depotfromapp"
         )
@@ -104,8 +100,7 @@ class ManualManifestStrategy(IManifestStrategy):
             print(
                 Fore.YELLOW
                 + "The base app ID had a decryption key, and manifest ID could not be"
-                " found. Skipping..."
-                + Style.RESET_ALL
+                " found. Skipping..." + Style.RESET_ALL
             )
             return ""
         if ctx.auto:

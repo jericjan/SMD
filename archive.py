@@ -10,8 +10,8 @@ from smd.strings import LINUX_RELEASE_PREFIX, WINDOWS_RELEASE_PREFIX
 
 def archive():
     main_folder = Path.cwd() / "dist/main"
-    prefix = 'unsupported'
-    file_type = ''
+    prefix = "unsupported"
+    file_type = ""
     if sys.platform == "win32":
         prefix = WINDOWS_RELEASE_PREFIX
         file_type = ".zip"
@@ -30,13 +30,16 @@ def archive():
             files = list(main_folder.rglob("*"))
             count = len(files)
             for idx, file in enumerate(files):
-                print(f"{idx+1} / {count}")
+                print(f"{idx + 1} / {count}")
                 zf.write(file, file.relative_to(main_folder))
     elif sys.platform == "linux":
         tar = shutil.which("tar")
         if not tar:
             print("tar not found. can't archive build into tar.xz file.")
-        subprocess.run([tar, "-cJvf", str(zip_file.resolve()), "-C", main_folder, "."], check=True)
+        subprocess.run(
+            [tar, "-cJvf", str(zip_file.resolve()), "-C", main_folder, "."], check=True
+        )
+
 
 if __name__ == "__main__":
     archive()

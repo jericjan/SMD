@@ -93,6 +93,7 @@ def prompt_dir(
         if not (path.exists() and path.is_dir()):
             return False
         return (not custom_check) or custom_check(path)
+
     return prompt_text(
         msg,
         validator=validator,
@@ -103,8 +104,9 @@ def prompt_dir(
 
 def prompt_file(msg: str, allow_blank: bool = False) -> Path:
     is_file: Callable[[str], bool] = lambda x: (
-        convert_to_path(x).exists() and convert_to_path(x).is_file()
-    ) or (bool(allow_blank and x == ""))
+        (convert_to_path(x).exists() and convert_to_path(x).is_file())
+        or (bool(allow_blank and x == ""))
+    )
     return prompt_text(
         msg,
         validator=is_file,
@@ -120,7 +122,7 @@ def prompt_text(
     instruction: str = "",
     long_instruction: str = "",
     filter: Callable[[str], Any] | None = None,
-    default = "",
+    default="",
 ):
     obj = inquirer.text(
         msg,
@@ -129,7 +131,7 @@ def prompt_text(
         instruction=instruction,
         long_instruction=long_instruction,
         filter=filter,
-        default=default
+        default=default,
     )
     res = obj.execute()
     _clean_prompt(obj)
@@ -169,5 +171,5 @@ def prompt_confirm(
             (true_msg if true_msg else "Yes", True),
             (false_msg if false_msg else "No", False),
         ],
-        default=default
+        default=default,
     )

@@ -153,7 +153,7 @@ def get_morrenus(dest: Path, app_id: str) -> Path | None:
             usage is None
             or limit is None
             and not prompt_confirm(
-                "Could not get usage limits. " "Would you like to continue regardless?"
+                "Could not get usage limits. Would you like to continue regardless?"
             )
         ):
             return
@@ -169,7 +169,7 @@ def get_morrenus(dest: Path, app_id: str) -> Path | None:
                 data = tf.read()
                 print(
                     Fore.GREEN + "Morrenus Daily Limit: "
-                    f"{usage+1 if usage is not None else '??'}/"
+                    f"{usage + 1 if usage is not None else '??'}/"
                     f"{limit if limit is not None else '??'}" + Style.RESET_ALL
                 )
                 lua_bytes = read_lua_from_zip(io.BytesIO(data), decode=False)
