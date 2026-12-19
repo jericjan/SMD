@@ -48,7 +48,13 @@ class StandardUgcIdStrategy(IUgcIdStrategy):
         return "Standard"
 
     def get_content(self, ctx: WorkshopItemContext) -> WorkshopContent | None:
-        details = ctx.client.get_workshop_item_info([ctx.workshop_id])[0]
+        while True:
+            try:
+                details = ctx.client.get_workshop_item_info([ctx.workshop_id])[0]
+            except TimeoutError:
+                print("Timed out. Trying again")
+                continue
+            break
         if details:
             if file_url := details.get("file_url"):
                 # details.file_url is used for older workshop items

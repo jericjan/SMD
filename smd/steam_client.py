@@ -31,12 +31,8 @@ def _get_product_info(client: SteamClient, app_ids: list[int]) -> dict[int, Any]
             # only none when app_ids is empty, which never happens
             assert info is not None
             logger.debug(f"Product info request took: {time.time() - start}s")
-        except gevent.Timeout:
+        except TimeoutError:
             print("Request timed out. Trying again")
-            try:
-                client.anonymous_login()  # might fix the endless timeout loop
-            except RuntimeError:  # Alr logged in error
-                pass
             continue
         break
     logger.debug(f"get_product_info retured: {json.dumps(info)}")
